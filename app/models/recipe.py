@@ -12,6 +12,12 @@ class UnitEnum(str, enum.Enum):
     pcs = "pcs"
 
 
+class DifficultyEnum(str, enum.Enum):
+    easy = "easy"
+    medium = "medium"
+    hard = "hard"
+
+
 class Recipe(Base):
     __tablename__ = "recipes"
 
@@ -25,6 +31,9 @@ class Recipe(Base):
     )
     author_id: Mapped[int] = mapped_column(
         ForeignKey("authors.id", ondelete="RESTRICT"), nullable=False
+    )
+    difficulty: Mapped[DifficultyEnum | None] = mapped_column(
+        SAEnum(DifficultyEnum, name="difficultyenum"), nullable=True
     )
 
     author: Mapped["Author"] = relationship("Author", back_populates="recipes")

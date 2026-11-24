@@ -53,6 +53,7 @@ def create_recipe(data: RecipeCreate, db: DBSession):
         servings=data.servings,
         category_id=data.category_id,
         author_id=data.author_id,
+        difficulty=data.difficulty,
     )
     db.add(recipe)
     db.commit()
@@ -101,6 +102,8 @@ def update_recipe(recipe_id: int, data: RecipeUpdate, db: DBSession):
         recipe.servings = data.servings
     if data.category_id is not None:
         recipe.category_id = data.category_id
+    if data.difficulty is not None:
+        recipe.difficulty = data.difficulty
     db.commit()
     db.refresh(recipe)
     return recipe
@@ -247,5 +250,6 @@ def get_scaled_recipe(
         servings=servings,
         category_id=recipe.category_id,
         author_id=recipe.author_id,
+        difficulty=recipe.difficulty,
         ingredients=scaled_ingredients,
     )
