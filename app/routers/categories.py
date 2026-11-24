@@ -1,64 +1,53 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy.exc import IntegrityError
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.dependencies import get_db
-from app.models.category import Category
+from app.database import get_db
 from app.schemas.category import CategoryCreate, CategoryResponse, CategoryUpdate
+from app.services.category_service import CategoryService, get_category_service
 
 router = APIRouter(prefix="/categories", tags=["Categories"])
 
-DBSession = Annotated[Session, Depends(get_db)]
-
 
 @router.post("", response_model=CategoryResponse, status_code=status.HTTP_201_CREATED)
-def create_category(data: CategoryCreate, db: DBSession):
-    category = Category(name=data.name.strip())
-    db.add(category)
-    try:
-        db.commit()
-        db.refresh(category)
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Category name already exists")
-    return category
+def create_category(
+    data: CategoryCreate,
+    db_session: Session = Depends(get_db),
+    category_service: CategoryService = Depends(get_category_service),
+) -> CategoryResponse:
+    return category_service.create_category(data.model_dump(), db_session)
 
 
 @router.get("", response_model=list[CategoryResponse])
-def list_categories(db: DBSession):
-    return db.query(Category).all()
+def list_categories(
+    db_session: Session = Depends(get_db),
+    category_service: CategoryService = Depends(get_category_service),
+) -> list[CategoryResponse]:
+    return category_service.get_categories(db_session)
 
 
 @router.get("/{category_id}", response_model=CategoryResponse)
-def get_category(category_id: int, db: DBSession):
-    category = db.get(Category, category_id)
-    if category is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-    return category
+def get_category(
+    category_id: int,
+    db_session: Session = Depends(get_db),
+    category_service: CategoryService = Depends(get_category_service),
+) -> CategoryResponse:
+    return category_service.get_category(category_id, db_session)
 
 
 @router.put("/{category_id}", response_model=CategoryResponse)
-def update_category(category_id: int, data: CategoryUpdate, db: DBSession):
-    category = db.get(Category, category_id)
-    if category is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-    if data.name is not None:
-        category.name = data.name.strip()
-    try:
-        db.commit()
-        db.refresh(category)
-    except IntegrityError:
-        db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Category name already exists")
-    return category
+def update_category(
+    category_id: int,
+    data: CategoryUpdate,
+    db_session: Session = Depends(get_db),
+    category_service: CategoryService = Depends(get_category_service),
+) -> CategoryResponse:
+    return category_service.update_category(category_id, data.model_dump(), db_session)
 
 
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_category(category_id: int, db: DBSession):
-    category = db.get(Category, category_id)
-    if category is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Category not found")
-    db.delete(category)
-    db.commit()
+def delete_category(
+    category_id: int,
+    db_session: Session = Depends(get_db),
+    category_service: CategoryService = Depends(get_category_service),
+) -> None:
+    category_service.delete_category(category_id, db_session)

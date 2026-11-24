@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from app.models.recipe import DifficultyEnum, UnitEnum
 
@@ -23,6 +23,8 @@ class RecipeUpdate(BaseModel):
 
 
 class RecipeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     description: str | None
@@ -31,8 +33,6 @@ class RecipeResponse(BaseModel):
     category_id: int | None
     author_id: int
     difficulty: DifficultyEnum | None
-
-    model_config = {"from_attributes": True}
 
 
 class RecipeIngredientCreate(BaseModel):
@@ -47,12 +47,12 @@ class RecipeIngredientUpdate(BaseModel):
 
 
 class RecipeIngredientResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     ingredient_id: int
     ingredient_name: str
     quantity: float
     unit: UnitEnum
-
-    model_config = {"from_attributes": True}
 
 
 class ScaledIngredientResponse(BaseModel):
