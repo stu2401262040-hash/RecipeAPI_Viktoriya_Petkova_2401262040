@@ -32,8 +32,8 @@ class Recipe(Base):
     author_id: Mapped[int] = mapped_column(
         ForeignKey("authors.id", ondelete="RESTRICT"), nullable=False
     )
-    difficulty: Mapped[DifficultyEnum | None] = mapped_column(
-        SAEnum(DifficultyEnum, name="difficultyenum"), nullable=True
+    difficulty: Mapped[DifficultyEnum] = mapped_column(
+        SAEnum(DifficultyEnum, name="difficultyenum"), nullable=False, server_default="easy"
     )
 
     author: Mapped["Author"] = relationship("Author", back_populates="recipes")

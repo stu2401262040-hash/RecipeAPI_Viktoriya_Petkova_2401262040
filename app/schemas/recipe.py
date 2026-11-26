@@ -10,7 +10,7 @@ class RecipeCreate(BaseModel):
     servings: int
     category_id: int | None = None
     author_id: int
-    difficulty: DifficultyEnum | None = None
+    difficulty: DifficultyEnum
 
 
 class RecipeUpdate(BaseModel):
@@ -32,7 +32,7 @@ class RecipeResponse(BaseModel):
     servings: int
     category_id: int | None
     author_id: int
-    difficulty: DifficultyEnum | None
+    difficulty: DifficultyEnum
 
 
 class RecipeIngredientCreate(BaseModel):
@@ -70,5 +70,5 @@ class ScaledRecipeResponse(BaseModel):
     servings: int
     category_id: int | None
     author_id: int
-    difficulty: DifficultyEnum | None
+    difficulty: DifficultyEnum
     ingredients: list[ScaledIngredientResponse]
